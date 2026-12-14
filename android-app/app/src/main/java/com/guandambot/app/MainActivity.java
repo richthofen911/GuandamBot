@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.*;
 import java.io.*;
 import java.net.*;
@@ -83,6 +84,8 @@ public final class MainActivity extends Activity {
         stop.setOnClickListener(v -> stopBot());
     }
     private void setBusy(boolean busy, String text) {
+        if (running) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         status.setText(text); status.setTextColor(running ? Color.rgb(28,126,75) : Color.DKGRAY);
         choose.setEnabled(!busy && !running); defaults.setEnabled(!busy && !running); start.setEnabled(!busy && !running && selected != null);
         stop.setEnabled(!busy && running); port.setEnabled(!busy && !running); seconds.setEnabled(!busy && !running); lan.setEnabled(!busy && !running);
