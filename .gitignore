@@ -61,4 +61,4 @@ local.properties
 /play-package/SHA256SUMS.txt
 
 # Browser-downloaded original; the optimized icon is tracked
-/icon-source.webp
+/icon-source*.webp
