@@ -1,0 +1,11 @@
+[package]
+name = "guandan-ai"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+guandan-core = { path = "../guandan-core" }
+serde.workspace = true
+rayon.workspace = true
+rand.workspace = true
+smallvec.workspace = true

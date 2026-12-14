@@ -1,0 +1,14 @@
+{
+  "name": "guandambot-colab-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless Google Colab Pro Expert Iteration orchestrator and live visualization dashboard for GuandamBot",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.2"
+  }
+}

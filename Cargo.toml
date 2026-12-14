@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/guandan-core",
+    "crates/guandan-ai",
+    "crates/guandan-server",
+    "crates/guandan-android",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rayon = "1.10"
+rand = "0.9"
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+smallvec = { version = "1.13", features = ["serde"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

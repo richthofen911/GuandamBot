@@ -1,0 +1,64 @@
+# Build outputs and compiled binaries
+/target/
+**/build/
+**/.gradle/
+**/jniLibs/
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
+*.apk
+*.aab
+*.zip
+*.log
+*.tmp
+
+# Local dependency environments and caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+local.properties
+
+# Local credentials, secrets, and machine-specific configuration
+.env
+.env.*
+!.env.example
+.colab-config.json
+**/*credentials*.json
+**/service-account*.json
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Training datasets, replay, checkpoints and local model experiments
+/training/data/
+/training/replay_local/
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+/weights_candidate/
+/weights/backup_*/
+*.gbnn
+!/weights/belief_net.gbnn
+!/weights/value_net.gbnn
+!/weights/policy_net.gbnn
+!/android-app/app/src/main/assets/weights/belief_net.gbnn
+!/android-app/app/src/main/assets/weights/value_net.gbnn
+!/android-app/app/src/main/assets/weights/policy_net.gbnn
+
+# Local distributable copies and generated checksums
+/play-package/weights/
+/play-package/SHA256SUMS.txt
+
+# Browser-downloaded original; the optimized icon is tracked
+/icon-source.webp

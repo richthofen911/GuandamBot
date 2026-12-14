@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuandamBot — Colab Pro Expert Iteration Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel2: #182232;
+      --border: #25334a;
+      --text: #e6edf7;
+      --muted: #8ea1bd;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #0b0f17;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; }
+    .brand .sub { font-size: 12px; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; padding: 5px 11px; border-radius: 999px;
+      background: var(--panel2); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.busy { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: pulse 1.2s infinite; }
+    .dot.err { background: var(--red); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .btn {
+      cursor: pointer; border: none; border-radius: 8px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600;
+      transition: all .15s; color: #0b0f17;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #60a5fa); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-ghost {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      font-size: 13px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .preset-btn {
+      background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 6px; border-radius: 8px; font-size: 11px; cursor: pointer; text-align: center;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; background: var(--panel2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 7px 10px; font-size: 13px;
+    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .check-row {
+      display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text);
+      margin: 12px 0; cursor: pointer;
+    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+    .main-col { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Stepper */
+    .stepper {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 4px 0;
+    }
+    .step {
+      flex: 1; min-width: 82px; text-align: center; padding: 7px 6px;
+      border-radius: 8px; background: var(--panel2); border: 1px solid var(--border);
+      font-size: 11px; color: var(--muted); font-weight: 600;
+    }
+    .step.active {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .step.done {
+      border-color: rgba(52, 211, 153, 0.45); color: var(--green);
+      background: rgba(52, 211, 153, 0.08);
+    }
+    .step.err {
+      border-color: var(--red); color: var(--red); background: rgba(248, 113, 113, 0.12);
+    }
+
+    /* KPI row */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .kpi .k-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .k-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .kpi .k-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .prog-bar { height: 5px; background: var(--panel2); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+    .prog-fill { height: 100%; background: var(--accent); width: 0%; transition: width .3s; }
+
+    /* Charts grid */
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+    .chart-box { height: 205px; width: 100%; position: relative; }
+    .legend { display: flex; gap: 12px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    /* Logs */
+    .log-box {
+      background: #070a10; border: 1px solid var(--border); border-radius: 10px;
+      height: 250px; overflow-y: auto; padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.5; color: #cbd5e1;
+    }
+    .log-line { white-space: pre-wrap; word-break: break-all; }
+    .log-line .ts { color: #64748b; margin-right: 8px; }
+    .log-line.err { color: var(--red); }
+    .log-line.ok { color: var(--green); }
+    .log-line.warn { color: var(--amber); }
+    .gate-badge {
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 6px;
+      border-radius: 999px; margin-left: 6px; vertical-align: middle;
+    }
+    .gate-badge.pass { background: rgba(52, 211, 153, 0.16); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.45); }
+    .gate-badge.reject { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .weights-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">G</div>
+      <div>
+        <h1>GuandamBot — Colab Pro Expert Iteration</h1>
+        <div class="sub">Rust PIMC-MCTS Self-Play → PyTorch gbnn v2 (Belief + Value + Policy) → Paired Arena</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="pill" id="colabPill"><span class="dot" id="colabDot"></span><span id="colabText">Checking Colab Auth...</span></div>
+      <div class="pill" id="rtPill" style="display:none"><span class="dot busy"></span><span id="rtText">Runtime</span></div>
+      <button class="btn btn-ghost btn-sm" id="btnTermAll" title="Terminate all active Colab runtimes">Terminate All Runtimes</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Left Control Panel -->
+    <aside class="card">
+      <h2>Training Config</h2>
+      <div class="presets">
+        <button class="preset-btn" onclick="applyPreset('smoke')">Smoke Test<br><span style="color:var(--muted)">L4 · ~3m</span></button>
+        <button class="preset-btn" onclick="applyPreset('medium')">Standard<br><span style="color:var(--muted)">L4 · 3 iters</span></button>
+        <button class="preset-btn" onclick="applyPreset('a100')">Scale Up<br><span style="color:var(--muted)">A100 · 5 iters</span></button>
+      </div>
+
+      <div class="field">
+        <label>Colab Pro GPU</label>
+        <select id="gpuSelect">
+          <option value="L4|SHAPE_STANDARD">Colab Pro: NVIDIA L4 (Standard · ~3 CU/hr)</option>
+          <option value="A100|SHAPE_HIGHMEM">Colab Pro: NVIDIA A100 (High-RAM · 83 GB)</option>
+          <option value="A100|SHAPE_STANDARD">Colab Pro: NVIDIA A100 (Standard)</option>
+          <option value="G4|SHAPE_STANDARD">Colab Pro: NVIDIA G4 (Standard)</option>
+          <option value="T4|SHAPE_STANDARD">Colab Pro: NVIDIA T4 (Standard · ~1.5 CU/hr)</option>
+          <option value="LOCAL_CUDA|LOCAL">Local Machine: RTX 4060 GPU + 12 CPU Threads</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Expert Iterations</label>
+          <input type="number" id="iterations" value="1" min="1" max="20" />
+        </div>
+        <div class="field">
+          <label>Hands / Iter</label>
+          <input type="number" id="handsPerIter" value="120" min="10" max="20000" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Worlds / Move</label>
+          <input type="number" id="worldsPerMove" value="8" min="4" max="64" />
+        </div>
+        <div class="field">
+          <label>Batch Size</label>
+          <input type="number" id="batchSize" value="1024" min="128" max="8192" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Belief Epochs</label>
+          <input type="number" id="epochsBelief" value="6" min="1" max="50" />
+        </div>
+        <div class="field">
+          <label>Value Epochs</label>
+          <input type="number" id="epochsValue" value="6" min="1" max="50" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Policy Epochs</label>
+          <input type="number" id="epochsPolicy" value="6" min="1" max="50" />
+        </div>
+        <div class="field">
+          <label>Arena Pairs (×2 hands)</label>
+          <input type="number" id="arenaPairs" value="20" min="0" max="100" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Arena Budget (ms)</label>
+          <input type="number" id="arenaBudgetMs" value="120" min="50" max="2000" />
+        </div>
+        <div class="field">
+          <label>Gate Threshold (%)</label>
+          <input type="number" id="gatingThreshold" value="52" min="0" max="100" step="0.5" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Arena Opponent Mode</label>
+        <select id="arenaMode">
+          <option value="champion">Candidate vs Champion NN (AlphaZero Gate)</option>
+          <option value="baseline">Candidate vs Pure Search Baseline</option>
+        </select>
+      </div>
+
+      <label class="check-row" style="margin-bottom:4px;">
+        <input type="checkbox" id="arenaGating" checked />
+        <span>Enable Arena Gating (promote only when ≥ threshold)</span>
+      </label>
+
+      <label class="check-row" style="margin-top:4px; margin-bottom:4px;">
+        <input type="checkbox" id="reuseExisting" checked />
+        <span>Attach to existing active Colab GPU runtime if available</span>
+      </label>
+
+      <label class="check-row" style="margin-top:4px;">
+        <input type="checkbox" id="autoTerminate" checked />
+        <span>Auto-terminate Colab runtime on finish/error</span>
+      </label>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btnStart">▶ Start Job</button>
+        <button class="btn btn-danger" id="btnStop" disabled>■ Stop & Kill</button>
+      </div>
+
+      <div id="weightsBox" style="margin-top:14px; display:none;">
+        <div style="font-size:12px; color:var(--green); font-weight:600;">Downloaded Local Weights:</div>
+        <div class="weights-list" id="weightsList"></div>
+      </div>
+    </aside>
+
+    <!-- Right Main Dashboard -->
+    <main class="main-col">
+      <div class="card" style="padding: 12px 16px;">
+        <div class="stepper" id="stepper">
+          <div class="step" data-p="provisioning">1. Provision</div>
+          <div class="step" data-p="uploading">2. Upload</div>
+          <div class="step" data-p="compiling">3. Compile Rust</div>
+          <div class="step" data-p="selfplay">4. Self-Play</div>
+          <div class="step" data-p="training">5. GPU Train</div>
+          <div class="step" data-p="arena">6. Arena Eval</div>
+          <div class="step" data-p="downloading">7. Download</div>
+          <div class="step" data-p="completed">8. Done</div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="k-label">Status & Elapsed</div>
+          <div class="k-val" id="kpiPhase">IDLE</div>
+          <div class="k-sub" id="kpiElapsed">Elapsed: 00:00</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Expert Iteration</div>
+          <div class="k-val" id="kpiIter">0 / 1</div>
+          <div class="k-sub" id="kpiSpeed">Self-Play: —</div>
+          <div class="prog-bar"><div class="prog-fill" id="spBar"></div></div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Colab Hardware</div>
+          <div class="k-val" id="kpiGpu" style="font-size:16px; margin-top:8px;">—</div>
+          <div class="k-sub" id="kpiVram">Peak VRAM: — · CPU: —</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label" id="kpiArenaLabel">Latest Arena & Gating</div>
+          <div class="k-val" id="kpiArena" style="color:var(--green);">—</div>
+          <div class="k-sub" id="kpiArenaSub">Double-ups: — · Upgrades: —</div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <div class="card">
+          <h2>
+            <span>BeliefNetV2 (BCE Loss)</span>
+            <span class="legend">
+              <span><i class="swatch" style="background:#38bdf8"></i>train_bce</span>
+              <span><i class="swatch" style="background:#fbbf24"></i>val_bce</span>
+            </span>
+          </h2>
+          <div class="chart-box" id="chartBelief"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>ValueNetV2 (Loss & Win Acc %)</span>
+            <span class="legend">
+              <span><i class="swatch" style="background:#a78bfa"></i>val_loss</span>
+              <span><i class="swatch" style="background:#34d399"></i>win_acc %</span>
+            </span>
+          </h2>
+          <div class="chart-box" id="chartValue"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>PolicyNetV2 (Top-1 / Top-3 Acc %)</span>
+            <span class="legend">
+              <span><i class="swatch" style="background:#f472b6"></i>top1 %</span>
+              <span><i class="swatch" style="background:#38bdf8"></i>top3 %</span>
+            </span>
+          </h2>
+          <div class="chart-box" id="chartPolicy"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Arena Win Rate & Gating</span>
+            <span class="legend">
+              <span><i class="swatch" style="background:#34d399"></i>Win Rate % (green=promoted, amber=rejected)</span>
+              <span><i class="swatch" style="background:#64748b"></i>Gate Threshold</span>
+            </span>
+          </h2>
+          <div class="chart-box" id="chartArena"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Live Remote Console Stream</span>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <label style="font-size:11px; color:var(--muted); display:flex; align-items:center; gap:5px; text-transform:none; cursor:pointer;">
+              <input type="checkbox" id="autoScroll" checked /> Auto-scroll
+            </label>
+            <button class="btn btn-ghost btn-sm" onclick="clearLogs()">Clear</button>
+          </div>
+        </h2>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </main>
+  </div>
+
+<script>
+  const PHASE_ORDER = ['provisioning','uploading','compiling','selfplay','training','arena','downloading','completed'];
+  let currentState = null;
+
+  function applyPreset(name) {
+    if (name === 'smoke') {
+      document.getElementById('gpuSelect').value = 'L4|SHAPE_STANDARD';
+      document.getElementById('iterations').value = 1;
+      document.getElementById('handsPerIter').value = 80;
+      document.getElementById('worldsPerMove').value = 8;
+      document.getElementById('batchSize').value = 512;
+      document.getElementById('epochsBelief').value = 5;
+      document.getElementById('epochsValue').value = 5;
+      document.getElementById('epochsPolicy').value = 5;
+      document.getElementById('arenaPairs').value = 6;
+      document.getElementById('arenaBudgetMs').value = 80;
+      document.getElementById('arenaMode').value = 'champion';
+      document.getElementById('gatingThreshold').value = 50;
+      document.getElementById('arenaGating').checked = true;
+    } else if (name === 'medium') {
+      document.getElementById('gpuSelect').value = 'L4|SHAPE_STANDARD';
+      document.getElementById('iterations').value = 3;
+      document.getElementById('handsPerIter').value = 400;
+      document.getElementById('worldsPerMove').value = 16;
+      document.getElementById('batchSize').value = 2048;
+      document.getElementById('epochsBelief').value = 10;
+      document.getElementById('epochsValue').value = 10;
+      document.getElementById('epochsPolicy').value = 10;
+      document.getElementById('arenaPairs').value = 20;
+      document.getElementById('arenaBudgetMs').value = 120;
+      document.getElementById('arenaMode').value = 'champion';
+      document.getElementById('gatingThreshold').value = 52;
+      document.getElementById('arenaGating').checked = true;
+    } else if (name === 'a100') {
+      document.getElementById('gpuSelect').value = 'A100|SHAPE_HIGHMEM';
+      document.getElementById('iterations').value = 5;
+      document.getElementById('handsPerIter').value = 1200;
+      document.getElementById('worldsPerMove').value = 24;
+      document.getElementById('batchSize').value = 4096;
+      document.getElementById('epochsBelief').value = 14;
+      document.getElementById('epochsValue').value = 12;
+      document.getElementById('epochsPolicy').value = 12;
+      document.getElementById('arenaPairs').value = 30;
+      document.getElementById('arenaBudgetMs').value = 150;
+      document.getElementById('arenaMode').value = 'champion';
+      document.getElementById('gatingThreshold').value = 52;
+      document.getElementById('arenaGating').checked = true;
+    }
+  }
+
+  function clearLogs() {
+    document.getElementById('logBox').innerHTML = '';
+  }
+
+  function appendLog(entry) {
+    const box = document.getElementById('logBox');
+    const div = document.createElement('div');
+    const txt = entry.text || '';
+    div.className = 'log-line' + (
+      txt.includes('[ERROR]') ? ' err'
+      : txt.includes('[GATE] REJECTED') ? ' warn'
+      : (txt.includes('[DONE]') || txt.includes('[GATE] PROMOTED') || txt.includes('completed')) ? ' ok'
+      : ''
+    );
+    const t = (entry.ts || '').slice(11, 19);
+    div.innerHTML = `<span class="ts">${t}</span>`;
+    div.appendChild(document.createTextNode(txt));
+    box.appendChild(div);
+    while (box.children.length > 500) box.removeChild(box.firstChild);
+    if (document.getElementById('autoScroll').checked) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  function renderSvgChart(containerId, seriesList, { yMin = null, yMax = null, refLine = null, suffix = '' } = {}) {
+    const el = document.getElementById(containerId);
+    const W = 520, H = 195, PL = 46, PR = 14, PT = 14, PB = 26;
+    const allVals = seriesList.flatMap(s => s.points.map(p => p.y)).filter(v => Number.isFinite(v));
+    if (allVals.length === 0) {
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">
+        <text x="${W/2}" y="${H/2}" fill="#64748b" font-size="13" text-anchor="middle">Waiting for live training metrics...</text>
+      </svg>`;
+      return;
+    }
+    let minV = yMin !== null ? yMin : Math.min(...allVals);
+    let maxV = yMax !== null ? yMax : Math.max(...allVals);
+    if (Math.abs(maxV - minV) < 1e-4) { minV -= 0.1; maxV += 0.1; }
+    const pad = (maxV - minV) * 0.08;
+    if (yMin === null) minV = Math.max(0, minV - pad);
+    if (yMax === null) maxV += pad;
+
+    const maxLen = Math.max(...seriesList.map(s => s.points.length), 2);
+    const xMap = i => PL + (i / Math.max(1, maxLen - 1)) * (W - PL - PR);
+    const yMap = v => PT + (1 - (v - minV) / (maxV - minV)) * (H - PT - PB);
+
+    let grid = '';
+    for (let g = 0; g <= 4; g++) {
+      const v = minV + (g / 4) * (maxV - minV);
+      const y = yMap(v);
+      grid += `<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#1f2c40" stroke-width="1"/>`;
+      grid += `<text x="${PL-6}" y="${y+4}" fill="#8ea1bd" font-size="10" text-anchor="end">${v.toFixed(v >= 10 ? 0 : 2)}${suffix}</text>`;
+    }
+    if (refLine !== null && refLine >= minV && refLine <= maxV) {
+      const ry = yMap(refLine);
+      grid += `<line x1="${PL}" y1="${ry}" x2="${W-PR}" y2="${ry}" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+    }
+
+    let paths = '';
+    for (const s of seriesList) {
+      if (!s.points.length) continue;
+      const d = s.points.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${xMap(idx).toFixed(1)},${yMap(p.y).toFixed(1)}`).join(' ');
+      paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (s.pointColors) {
+        s.points.forEach((p, idx) => {
+          const px = xMap(idx), py = yMap(p.y);
+          const c = p.color || s.color;
+          paths += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="${c}" stroke="#0b0f17" stroke-width="1"/>`;
+        });
+      }
+      const last = s.points[s.points.length - 1];
+      const lx = xMap(s.points.length - 1), ly = yMap(last.y);
+      if (!s.pointColors) {
+        paths += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.5" fill="${s.color}"/>`;
+      }
+      paths += `<text x="${Math.min(W-PR-4, lx+6).toFixed(1)}" y="${Math.max(PT+10, ly-6).toFixed(1)}" fill="${s.color}" font-size="10" font-weight="700" text-anchor="${lx > W-70 ? 'end' : 'start'}">${last.y.toFixed(last.y >= 10 ? 1 : 3)}${suffix}</text>`;
+    }
+
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">${grid}${paths}</svg>`;
+  }
+
+  function renderState(st) {
+    if (!st) return;
+    currentState = st;
+
+    document.getElementById('btnStart').disabled = st.running;
+    document.getElementById('btnStop').disabled = !st.running && !st.runtimeName;
+
+    // Runtime pill
+    const rtPill = document.getElementById('rtPill');
+    if (st.runtimeName) {
+      rtPill.style.display = 'inline-flex';
+      document.getElementById('rtText').textContent = `${st.accelerator} · ${st.runtimeName.split('/').pop().slice(0, 14)}`;
+    } else {
+      rtPill.style.display = 'none';
+    }
+
+    // Stepper
+    const activeIdx = PHASE_ORDER.indexOf(st.phase);
+    document.querySelectorAll('#stepper .step').forEach((el) => {
+      const p = el.dataset.p;
+      const idx = PHASE_ORDER.indexOf(p);
+      el.classList.remove('active', 'done', 'err');
+      if (st.phase === 'error' || st.phase === 'stopped') {
+        if (idx === Math.max(0, activeIdx)) el.classList.add('err');
+      } else if (st.phase === 'completed') {
+        el.classList.add('done');
+      } else if (idx >= 0 && activeIdx >= 0) {
+        if (idx < activeIdx) el.classList.add('done');
+        else if (idx === activeIdx) el.classList.add('active');
+      }
+    });
+
+    // KPIs
+    document.getElementById('kpiPhase').textContent = (st.phase || 'idle').toUpperCase();
+    document.getElementById('kpiIter').textContent = `${st.iteration || 0} / ${st.totalIterations || 1}`;
+    if (st.selfplayProgress) {
+      const sp = st.selfplayProgress;
+      const pct = sp.total ? Math.min(100, Math.round((sp.done / sp.total) * 100)) : 0;
+      document.getElementById('kpiSpeed').textContent = `${sp.done}/${sp.total} hands (${Number(sp.handsPerSec || 0).toFixed(1)} h/s)`;
+      document.getElementById('spBar').style.width = pct + '%';
+    } else {
+      document.getElementById('kpiSpeed').textContent = 'Self-Play: —';
+      document.getElementById('spBar').style.width = '0%';
+    }
+
+    document.getElementById('kpiGpu').textContent = st.gpuName || `${st.accelerator} (pending)`;
+    document.getElementById('kpiVram').textContent = `Peak VRAM: ${st.vramMb ? st.vramMb + ' MB' : '—'} · CPU: ${st.cpuCores || '—'} cores`;
+
+    const arenaList = st.metrics?.arena || [];
+    const gating = st.gating || null;
+    if (arenaList.length > 0) {
+      const last = arenaList[arenaList.length - 1];
+      const oppTag = last.mode === 'champion' ? 'vs Champ' : 'vs Base';
+      document.getElementById('kpiArenaLabel').textContent = `Latest Arena (${oppTag})`;
+      let badgeHtml = '';
+      if (typeof last.promoted === 'boolean') {
+        badgeHtml = last.promoted
+          ? '<span class="gate-badge pass">PROMOTED</span>'
+          : '<span class="gate-badge reject">REJECTED</span>';
+      }
+      document.getElementById('kpiArena').innerHTML = `${Number(last.winRate).toFixed(1)}% (${last.nnWins}:${last.baselineWins})${badgeHtml}`;
+      const gateSummary = gating && gating.enabled
+        ? ` · Gate ${gating.promotedCount}/${gating.promotedCount + gating.rejectedCount} pass`
+        : '';
+      document.getElementById('kpiArenaSub').textContent = `Double-ups ${last.nnDoubleUps}:${last.baselineDoubleUps} · Upgrades ${last.nnUpgrades}:${last.baselineUpgrades}${gateSummary}`;
+    } else {
+      document.getElementById('kpiArenaLabel').textContent = 'Latest Arena & Gating';
+      document.getElementById('kpiArena').textContent = '—';
+      document.getElementById('kpiArenaSub').textContent = 'Double-ups: — · Upgrades: —';
+    }
+
+    // Downloaded weights
+    const wBox = document.getElementById('weightsBox');
+    if (st.downloadedWeights && st.downloadedWeights.length) {
+      wBox.style.display = 'block';
+      document.getElementById('weightsList').innerHTML = st.downloadedWeights
+        .map(w => `<span class="pill">${w.name} (${w.sizeKb} KB)</span>`).join('');
+    } else {
+      wBox.style.display = 'none';
+    }
+
+    // Charts
+    const m = st.metrics || {};
+    renderSvgChart('chartBelief', [
+      { color: '#38bdf8', points: (m.belief || []).map((x, i) => ({ x: i, y: x.trainLoss })) },
+      { color: '#fbbf24', points: (m.belief || []).map((x, i) => ({ x: i, y: x.valLoss })) },
+    ]);
+    renderSvgChart('chartValue', [
+      { color: '#34d399', points: (m.value || []).map((x, i) => ({ x: i, y: x.winAcc })) },
+    ], { yMin: 40, yMax: 100, refLine: 50, suffix: '%' });
+    renderSvgChart('chartPolicy', [
+      { color: '#f472b6', points: (m.policy || []).map((x, i) => ({ x: i, y: x.top1Acc })) },
+      { color: '#38bdf8', points: (m.policy || []).map((x, i) => ({ x: i, y: x.top3Acc })) },
+    ], { yMin: 0, yMax: 100, suffix: '%' });
+    const gateRef = gating && gating.enabled ? Number(gating.threshold ?? 52) : 50;
+    renderSvgChart('chartArena', [
+      {
+        color: '#34d399',
+        pointColors: true,
+        points: (m.arena || []).map((x, i) => ({
+          x: i,
+          y: x.winRate,
+          color: x.promoted === false ? '#fbbf24' : '#34d399',
+        })),
+      },
+    ], { yMin: 0, yMax: 100, refLine: gateRef, suffix: '%' });
+  }
+
+  // Elapsed timer tick
+  setInterval(() => {
+    if (!currentState || !currentState.startedAt) return;
+    const end = currentState.finishedAt ? new Date(currentState.finishedAt).getTime() : Date.now();
+    const sec = Math.max(0, Math.floor((end - new Date(currentState.startedAt).getTime()) / 1000));
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    document.getElementById('kpiElapsed').textContent = `Elapsed: ${mm}:${ss}`;
+  }, 1000);
+
+  async function refreshStatus() {
+    try {
+      const r = await fetch('/api/status');
+      const data = await r.json();
+      const dot = document.getElementById('colabDot');
+      const txt = document.getElementById('colabText');
+      if (data.colab.connected) {
+        dot.className = 'dot ok';
+        txt.textContent = `Colab ${data.colab.tier.replace('SUBSCRIPTION_TIER_', '')} · ${data.colab.email} (${data.colab.runtimes.length} active)`;
+      } else {
+        dot.className = 'dot err';
+        txt.textContent = `Colab Auth Error: ${data.colab.error}`;
+      }
+      renderState(data.job);
+    } catch (e) {
+      document.getElementById('colabText').textContent = 'Server offline';
+    }
+  }
+
+  document.getElementById('btnStart').onclick = async () => {
+    const [accelerator, shape] = document.getElementById('gpuSelect').value.split('|');
+    const body = {
+      accelerator,
+      shape,
+      iterations: Number(document.getElementById('iterations').value),
+      handsPerIter: Number(document.getElementById('handsPerIter').value),
+      worldsPerMove: Number(document.getElementById('worldsPerMove').value),
+      batchSize: Number(document.getElementById('batchSize').value),
+      epochsBelief: Number(document.getElementById('epochsBelief').value),
+      epochsValue: Number(document.getElementById('epochsValue').value),
+      epochsPolicy: Number(document.getElementById('epochsPolicy').value),
+      arenaPairs: Number(document.getElementById('arenaPairs').value),
+      arenaBudgetMs: Number(document.getElementById('arenaBudgetMs').value),
+      arenaGating: document.getElementById('arenaGating').checked,
+      arenaMode: document.getElementById('arenaMode').value,
+      gatingThreshold: Number(document.getElementById('gatingThreshold').value),
+      reuseExisting: document.getElementById('reuseExisting').checked,
+      autoTerminate: document.getElementById('autoTerminate').checked,
+    };
+    clearLogs();
+    const r = await fetch('/api/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const d = await r.json();
+    if (!d.ok) alert('Failed to start: ' + d.error);
+  };
+
+  document.getElementById('autoTerminate').onchange = async (e) => {
+    if (currentState && currentState.running) {
+      await fetch('/api/auto-terminate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: e.target.checked }),
+      });
+    }
+  };
+
+  document.getElementById('btnStop').onclick = async () => {
+    await fetch('/api/stop', { method: 'POST' });
+    refreshStatus();
+  };
+
+  document.getElementById('btnTermAll').onclick = async () => {
+    const r = await fetch('/api/terminate-all', { method: 'POST' });
+    const d = await r.json();
+    if (d.ok) {
+      appendLog({ ts: new Date().toISOString(), text: `Terminated ${d.terminated.length} Colab runtime(s).` });
+      refreshStatus();
+    } else {
+      alert(d.error);
+    }
+  };
+
+  // Connect SSE stream
+  const es = new EventSource('/api/events');
+  es.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === 'snapshot') {
+      renderState(msg.state);
+      clearLogs();
+      (msg.logs || []).forEach(appendLog);
+    } else if (msg.type === 'state' || msg.type === 'metric') {
+      renderState(msg.state);
+    } else if (msg.type === 'log') {
+      appendLog(msg.entry);
+    }
+  };
+
+  refreshStatus();
+  setInterval(refreshStatus, 20000);
+</script>
+</body>
+</html>

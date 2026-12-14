@@ -1,0 +1,13 @@
+[package]
+name = "guandan-android"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+guandan-ai = { path = "../guandan-ai" }
+guandan-server = { path = "../guandan-server" }
+tokio.workspace = true
+jni = "0.21"
